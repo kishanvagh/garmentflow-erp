@@ -1,0 +1,17 @@
+{
+  "name": "GarmentFlow Management",
+  "short_name": "GarmentFlow",
+  "description": "Garment & Embroidery Order and Employee Attendance Management Software",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#162749",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

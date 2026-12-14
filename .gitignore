@@ -1,0 +1,10 @@
+node_modules
+dist
+release
+.env
+backend/.env
+frontend/.env
+frontend/android
+frontend/ios
+*.log
+.DS_Store

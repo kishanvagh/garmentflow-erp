@@ -1,0 +1,9 @@
+{
+  "mdbPath": "C:\\Program Files (x86)\\SmartOffice\\eTimeTrackLite1.mdb",
+  "apiUrl": "http://localhost:5001/api",
+  "syncKey": "REPLACE_WITH_SYNC_KEY_FROM_GARMENTFLOW_ATTENDANCE_PAGE",
+  "deviceName": "SmartOffice Suite 20.71 (MS Access)",
+  "lookbackDays": 7,
+  "employeeTable": "",
+  "logTablePattern": ""
+}

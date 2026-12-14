@@ -1,0 +1,43 @@
+{
+  "name": "garment-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Electron Desktop Wrapper for GarmentFlow (Windows & macOS)",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:ts": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json && electron .",
+    "build": "tsc -p tsconfig.json && electron-builder",
+    "build:mac": "tsc -p tsconfig.json && electron-builder --mac",
+    "build:win": "tsc -p tsconfig.json && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.garmentflow.desktop",
+    "productName": "GarmentFlow",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      {
+        "from": "../frontend/dist",
+        "to": "renderer"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "assets/icon.png",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": ["nsis", "portable"]
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "garment-order-employee-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform Garment Order & Employee Management Software for garment and embroidery manufacturing",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "frontend",
+    "desktop"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "dev:desktop": "npm --workspace=desktop run dev",
+    "build:shared": "npm --workspace=@garment/shared run build",
+    "build:backend": "npm run build:shared && npm --workspace=backend run build",
+    "build:frontend": "npm run build:shared && npm --workspace=frontend run build",
+    "build:desktop": "npm run build:frontend && npm --workspace=desktop run build",
+    "test": "npm run build:shared && npm --workspace=backend test && npm --workspace=frontend test",
+    "seed:admin": "npm --workspace=backend run seed:admin"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
