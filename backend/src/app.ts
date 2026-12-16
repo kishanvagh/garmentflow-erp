@@ -14,6 +14,7 @@ import attendanceRoutes from './routes/attendance';
 import reportRoutes from './routes/reports';
 import settingsRoutes from './routes/settings';
 import machineRoutes from './routes/machines';
+import adminRoutes from './routes/admins';
 
 export function createApp() {
   const app = express();
@@ -60,6 +61,7 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/settings', settingsRoutes);
   app.use('/api/machines', machineRoutes);
+  app.use('/api/admins', adminRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'API route not found.' });

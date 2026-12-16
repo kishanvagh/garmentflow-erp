@@ -279,7 +279,7 @@ export const ReportsPage: React.FC = () => {
             key={t.key}
             type="button"
             onClick={() => setActiveTab(t.key)}
-            className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-semibold transition sm:text-sm ${
+            className={`min-h-[44px] shrink-0 rounded-xl px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:text-sm ${
               activeTab === t.key
                 ? 'bg-[#172554] text-white'
                 : 'text-slate-600 hover:bg-slate-100'

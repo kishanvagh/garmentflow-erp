@@ -62,16 +62,18 @@ export const CustomerDetailPage: React.FC = () => {
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{data.customer.name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-4 text-sm text-slate-600">
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900">
+            {data.customer.name}
+          </h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
             <span className="inline-flex items-center gap-1.5">
-              <Phone className="h-4 w-4 text-slate-400" />
+              <Phone className="h-4 w-4 shrink-0 text-slate-400" />
               {data.customer.phone}
             </span>
             {data.customer.address && (
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-slate-400" />
+              <span className="inline-flex min-w-0 items-center gap-1.5 break-words">
+                <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
                 {data.customer.address}
               </span>
             )}
@@ -118,7 +120,7 @@ export const CustomerDetailPage: React.FC = () => {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key as typeof tab)}
-            className={`min-h-[40px] rounded-xl px-4 text-sm font-semibold transition ${
+            className={`min-h-[44px] flex-1 rounded-xl px-4 text-sm font-semibold transition sm:flex-initial ${
               tab === t.key ? 'bg-[#172554] text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >

@@ -1,11 +1,15 @@
+import mongoose from 'mongoose';
 import {
   computeOrderMetrics,
+  OrderStageActorKey,
+  OrderStageActorsMap,
   OrderStagesDates,
   toDateOnlyKey,
   validateStageSequenceAndDates,
 } from '@garment/shared';
+import { AuthenticatedUser } from '../middleware/auth';
 import { ClothOrderModel, IClothOrder } from '../models/ClothOrder';
-import { IOrder, OrderModel } from '../models/Order';
+import { IOrder, IOrderStageActor, IOrderStageActors, OrderModel } from '../models/Order';
 import { AppError } from '../middleware/errorHandler';
 
 const CASCADE_STAGE_ORDER: Array<keyof OrderStagesDates> = [
@@ -19,6 +23,103 @@ const CASCADE_STAGE_ORDER: Array<keyof OrderStagesDates> = [
   'readyForDeliveryDate',
   'finalDeliveryDate',
 ];
+
+const STAGE_DATE_FIELD_TO_ACTOR_KEY: Array<{
+  field: keyof OrderStagesDates;
+  actorKey: OrderStageActorKey;
+}> = [
+  { field: 'orderReceivedDate', actorKey: 'orderReceived' },
+  { field: 'clothReceivedDate', actorKey: 'clothReceived' },
+  { field: 'machineStartDate', actorKey: 'machineStart' },
+  { field: 'machineCompletionDate', actorKey: 'machineCompletion' },
+  { field: 'alterCompletionDate', actorKey: 'alterCompletion' },
+  { field: 'sentToStitchingDate', actorKey: 'sentToStitching' },
+  { field: 'receivedFromStitchingDate', actorKey: 'receivedFromStitching' },
+  { field: 'readyForDeliveryDate', actorKey: 'readyForDelivery' },
+  { field: 'finalDeliveryDate', actorKey: 'finalDelivery' },
+];
+
+export function buildStageActor(actor: AuthenticatedUser): IOrderStageActor {
+  return {
+    adminId: new mongoose.Types.ObjectId(actor.id),
+    adminName: actor.fullName || actor.username,
+    adminUsername: actor.username,
+    updatedAt: new Date(),
+  };
+}
+
+const ALL_ACTOR_KEYS: OrderStageActorKey[] = [
+  'orderReceived',
+  'clothOrdered',
+  'clothReceived',
+  'machineStart',
+  'machineCompletion',
+  'alterCompletion',
+  'sentToStitching',
+  'receivedFromStitching',
+  'readyForDelivery',
+  'finalDelivery',
+];
+
+export function cloneStageActors(order: IOrder): IOrderStageActors {
+  const result: IOrderStageActors = {};
+  const src = order.stageActors;
+  if (!src) return result;
+  for (const key of ALL_ACTOR_KEYS) {
+    const entry = src[key];
+    if (entry && entry.adminId) {
+      result[key] = {
+        adminId: entry.adminId,
+        adminName: entry.adminName,
+        adminUsername: entry.adminUsername,
+        updatedAt: entry.updatedAt,
+      };
+    }
+  }
+  return result;
+}
+
+export async function syncAdminDetailsAcrossOrders(
+  adminId: string,
+  adminName: string,
+  adminUsername: string
+): Promise<void> {
+  if (!mongoose.Types.ObjectId.isValid(adminId)) return;
+  const oid = new mongoose.Types.ObjectId(adminId);
+  await Promise.all(
+    ALL_ACTOR_KEYS.map((key) =>
+      OrderModel.updateMany(
+        { [`stageActors.${key}.adminId`]: oid },
+        {
+          $set: {
+            [`stageActors.${key}.adminName`]: adminName,
+            [`stageActors.${key}.adminUsername`]: adminUsername,
+          },
+        }
+      )
+    )
+  );
+}
+
+function serializeStageActors(raw?: IOrderStageActors | null): OrderStageActorsMap {
+  const result: OrderStageActorsMap = {};
+  if (!raw) return result;
+  for (const key of ALL_ACTOR_KEYS) {
+    const entry = raw[key];
+    if (entry && entry.adminId) {
+      result[key] = {
+        adminId: entry.adminId.toString(),
+        adminName: entry.adminName,
+        adminUsername: entry.adminUsername,
+        updatedAt:
+          entry.updatedAt instanceof Date
+            ? entry.updatedAt.toISOString()
+            : String(entry.updatedAt),
+      };
+    }
+  }
+  return result;
+}
 
 export function extractOrderDates(order: IOrder): OrderStagesDates {
   return {
@@ -70,8 +171,10 @@ export async function recalculateAndSaveOrder(order: IOrder): Promise<{
 export function formatOrderResponse(order: IOrder, clothOrders: IClothOrder[]) {
   const totalMeters = clothOrders.reduce((sum, c) => sum + c.meters, 0);
   const receivedEntries = clothOrders.filter((c) => c.isReceived || Boolean(c.clothReceivedDate)).length;
+  const plainOrder = order.toObject();
   return {
-    ...order.toObject(),
+    ...plainOrder,
+    stageActors: serializeStageActors(order.stageActors),
     clothOrders: clothOrders.map((c) => c.toObject()),
     clothSummary: {
       totalEntries: clothOrders.length,
@@ -86,6 +189,7 @@ export async function updateOrderStages(params: {
   orderId: string;
   updates: Partial<OrderStagesDates>;
   cascadeClear?: boolean;
+  actor?: AuthenticatedUser;
 }) {
   const order = await OrderModel.findById(params.orderId);
   if (!order) {
@@ -143,6 +247,36 @@ export async function updateOrderStages(params: {
   order.receivedFromStitchingDate = parseDate(mergedDates.receivedFromStitchingDate);
   order.readyForDeliveryDate = parseDate(mergedDates.readyForDeliveryDate);
   order.finalDeliveryDate = parseDate(mergedDates.finalDeliveryDate);
+
+  // Track which admin completed or updated each production stage, and clear attribution if cleared
+  const nextActors: IOrderStageActors = cloneStageActors(order);
+  for (const { field, actorKey } of STAGE_DATE_FIELD_TO_ACTOR_KEY) {
+    const prevKey = toDateOnlyKey(currentDates[field]);
+    const nextKey = toDateOnlyKey(mergedDates[field]);
+
+    if (!nextKey) {
+      nextActors[actorKey] = undefined;
+      continue;
+    }
+
+    if (params.actor && (field in params.updates || !nextActors[actorKey])) {
+      if (prevKey !== nextKey || !nextActors[actorKey]) {
+        nextActors[actorKey] = buildStageActor(params.actor);
+      }
+    }
+  }
+
+  if (
+    params.actor &&
+    mergedDates.sentToStitchingDate &&
+    typeof params.updates.stitchingUnitName === 'string' &&
+    params.updates.stitchingUnitName.trim() !== (currentDates.stitchingUnitName || '').trim()
+  ) {
+    nextActors.sentToStitching = buildStageActor(params.actor);
+  }
+
+  order.stageActors = nextActors;
+  order.markModified('stageActors');
 
   const saved = await recalculateAndSaveOrder(order);
   return formatOrderResponse(saved.order, saved.clothOrders);

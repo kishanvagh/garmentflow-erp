@@ -446,7 +446,7 @@ export const MachinesPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openMachineModal()}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-50"
           >
             <Plus className="h-4 w-4 text-indigo-600" />
             Add Machine
@@ -454,7 +454,7 @@ export const MachinesPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openWorkerModal()}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" />
             Add Machine Worker
@@ -533,7 +533,7 @@ export const MachinesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setTab('logs')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
             tab === 'logs'
               ? 'bg-[#172554] text-white shadow-xs'
               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -545,7 +545,7 @@ export const MachinesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setTab('machines')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
             tab === 'machines'
               ? 'bg-[#172554] text-white shadow-xs'
               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -557,7 +557,7 @@ export const MachinesPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setTab('workers')}
-          className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-xs font-bold transition sm:text-sm ${
             tab === 'workers'
               ? 'bg-[#172554] text-white shadow-xs'
               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -643,7 +643,8 @@ export const MachinesPage: React.FC = () => {
                     setSearchQuery('');
                   }}
                   title="Clear filters"
-                  className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
+                  aria-label="Clear filters"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -652,7 +653,8 @@ export const MachinesPage: React.FC = () => {
                 type="button"
                 onClick={loadAll}
                 title="Refresh"
-                className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                aria-label="Refresh machines"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               >
                 <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               </button>
@@ -1122,8 +1124,8 @@ export const MachinesPage: React.FC = () => {
       {/* ADD / EDIT MACHINE MODAL */}
       {machineModalOpen && (
         <ModalPortal>
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-            <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+            <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-6">
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
                   <Wrench className="h-5 w-5 text-indigo-600" />
@@ -1132,7 +1134,8 @@ export const MachinesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMachineModalOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                  aria-label="Close modal"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1260,8 +1263,8 @@ export const MachinesPage: React.FC = () => {
       {/* ADD / EDIT MACHINE WORKER MODAL */}
       {workerModalOpen && (
         <ModalPortal>
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4">
-            <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+            <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-6">
               <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
                 <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
                   <UserCog className="h-5 w-5 text-indigo-600" />
@@ -1270,7 +1273,8 @@ export const MachinesPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setWorkerModalOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                  aria-label="Close modal"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -1383,8 +1387,8 @@ export const MachinesPage: React.FC = () => {
       {/* RESET WORKER PASSWORD MODAL */}
       {resetWorker && (
         <ModalPortal>
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+            <div className="w-full max-w-sm rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-6">
               <h3 className="text-base font-bold text-slate-900">
                 Reset Password — {resetWorker.fullName}
               </h3>
@@ -1398,17 +1402,17 @@ export const MachinesPage: React.FC = () => {
                   placeholder="Enter new password (min 6 chars)"
                   className="min-h-[44px] w-full rounded-xl border border-slate-200 px-3 text-sm"
                 />
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <button
                     type="button"
                     onClick={() => setResetWorker(null)}
-                    className="min-h-[40px] rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700"
+                    className="min-h-[44px] rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-700"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[40px] rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white"
+                    className="min-h-[44px] rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white"
                   >
                     Update Password
                   </button>
@@ -1493,7 +1497,7 @@ export const MachinesPage: React.FC = () => {
                         type="button"
                         onClick={() => void handleFetchFromPhoto()}
                         disabled={extractingOcr}
-                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
+                        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
                       >
                         <ScanText className={`h-3.5 w-3.5 ${extractingOcr ? 'animate-pulse' : ''}`} />
                         {extractingOcr ? 'Reading...' : 'Fetch Details from Photo'}
@@ -1640,7 +1644,7 @@ export const MachinesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => void handleDeleteLog(inspectLog)}
-                          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-600 hover:bg-red-100"
+                          className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-3.5 text-xs font-semibold text-red-600 hover:bg-red-100"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
@@ -1649,7 +1653,7 @@ export const MachinesPage: React.FC = () => {
                         <button
                           type="submit"
                           disabled={savingLog}
-                          className="min-h-[40px] rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                          className="min-h-[44px] rounded-xl bg-indigo-600 px-5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                         >
                           {savingLog ? 'Saving...' : 'Save Monitor Data'}
                         </button>

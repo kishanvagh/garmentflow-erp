@@ -123,11 +123,11 @@ export const EmployeeAttendancePage: React.FC = () => {
             />
           </div>
 
-          <div className="flex gap-1.5 rounded-xl bg-slate-100 p-1">
+          <div className="flex w-full gap-1.5 rounded-xl bg-slate-100 p-1 sm:w-auto">
             <button
               type="button"
               onClick={() => setView('calendar')}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:flex-initial ${
                 view === 'calendar' ? 'bg-[#172554] text-white' : 'text-slate-600'
               }`}
             >
@@ -137,7 +137,7 @@ export const EmployeeAttendancePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setView('table')}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:flex-initial ${
                 view === 'table' ? 'bg-[#172554] text-white' : 'text-slate-600'
               }`}
             >

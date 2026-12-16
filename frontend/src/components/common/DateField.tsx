@@ -108,7 +108,7 @@ export const DateField: React.FC<DateFieldProps> = ({
         disabled={disabled}
         onClick={openPicker}
         aria-label="Open calendar"
-        className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600"
+        className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600"
       >
         <Calendar className="h-4 w-4" />
       </button>

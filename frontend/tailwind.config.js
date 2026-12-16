@@ -1,7 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'media',
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
+    screens: {
+      xs: '480px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+    },
     extend: {
       colors: {
         navy: {
@@ -21,8 +29,9 @@ export default {
           navy: '#172554',
           slate: '#334155',
           accent: '#4F46E5',
-          bg: '#F8FAFC',
-          border: '#E2E8F0',
+          bg: 'var(--color-bg)',
+          surface: 'var(--color-surface)',
+          border: 'var(--color-border)',
         },
       },
       fontFamily: {
@@ -36,9 +45,17 @@ export default {
           'sans-serif',
         ],
       },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-md)',
+        '2xl': 'var(--radius-lg)',
+        '3xl': 'var(--radius-xl)',
+      },
       boxShadow: {
-        card: '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
-        elevated: '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
+        card: 'var(--shadow-card)',
+        elevated: 'var(--shadow-elevated)',
       },
     },
   },

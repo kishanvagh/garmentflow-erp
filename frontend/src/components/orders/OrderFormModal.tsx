@@ -148,7 +148,7 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-        <div className="animate-fade-in flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl">
+        <div className="animate-fade-in flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-2xl sm:pb-0">
           <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
@@ -161,7 +161,8 @@ export const OrderFormModal: React.FC<OrderFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
+              aria-label="Close modal"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
             >
               <X className="h-5 w-5" />
             </button>

@@ -96,7 +96,7 @@ export const AdminLayout: React.FC = () => {
       {/* Desktop Collapsible Sidebar */}
       <aside
         className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-800/40 bg-[#172554] text-white transition-all duration-200 lg:flex ${
-          collapsed ? 'w-[76px]' : 'w-64'
+          collapsed ? 'w-[4.75rem]' : 'w-64'
         }`}
       >
         {/* Brand + Collapse Toggle */}
@@ -211,7 +211,7 @@ export const AdminLayout: React.FC = () => {
             type="button"
             onClick={() => setMobileDrawerOpen(true)}
             aria-label="Open menu"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white active:scale-95"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -233,7 +233,8 @@ export const AdminLayout: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="rounded-lg p-2 text-slate-300 hover:bg-white/10"
+                  aria-label="Close menu"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 hover:bg-white/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -283,7 +284,7 @@ export const AdminLayout: React.FC = () => {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition active:scale-95 ${
+                `relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition active:scale-95 xs:text-[11px] ${
                   isActive ? 'text-indigo-600' : 'text-slate-500'
                 }`
               }

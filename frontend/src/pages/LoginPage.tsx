@@ -61,7 +61,7 @@ export const LoginPage: React.FC = () => {
     <div className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#172554] to-[#1e3a8a] px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(79,70,229,0.22),transparent_45%)]" />
 
-      <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-white p-7 shadow-2xl sm:p-8">
+      <div className="relative w-full max-w-md rounded-3xl border border-white/10 bg-white p-5 shadow-2xl xs:p-7 sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3.5 flex h-13 w-13 items-center justify-center rounded-2xl bg-[#172554] p-3 text-white shadow-card">
             <Factory className="h-7 w-7" />
@@ -175,7 +175,7 @@ export const LoginPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -201,7 +201,7 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowServerConfig((prev) => !prev)}
-            className="flex w-full items-center justify-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-indigo-600"
+            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl text-xs font-medium text-slate-500 transition hover:text-indigo-600"
           >
             <Server className="h-3.5 w-3.5" />
             {showServerConfig ? 'Hide API Server Settings' : 'Configure Cloud API Server URL'}
@@ -217,13 +217,13 @@ export const LoginPage: React.FC = () => {
                 value={apiUrl}
                 onChange={(e) => setApiUrl(e.target.value)}
                 placeholder="https://your-api-domain.com/api"
-                className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs"
               />
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleSaveServerUrl}
-                  className="rounded-lg bg-[#172554] px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="min-h-[44px] rounded-xl bg-[#172554] px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   Save URL
                 </button>

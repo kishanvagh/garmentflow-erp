@@ -1,5 +1,19 @@
 import mongoose, { Document, Schema } from 'mongoose';
-import { OrderStatus, ProductionStageName, PRODUCTION_STAGES_ORDER } from '@garment/shared';
+import {
+  OrderStageActorKey,
+  OrderStatus,
+  ProductionStageName,
+  PRODUCTION_STAGES_ORDER,
+} from '@garment/shared';
+
+export interface IOrderStageActor {
+  adminId: mongoose.Types.ObjectId;
+  adminName: string;
+  adminUsername: string;
+  updatedAt: Date;
+}
+
+export type IOrderStageActors = Partial<Record<OrderStageActorKey, IOrderStageActor>>;
 
 export interface IOrder extends Document {
   customerId: mongoose.Types.ObjectId;
@@ -19,12 +33,39 @@ export interface IOrder extends Document {
   receivedFromStitchingDate?: Date | null;
   readyForDeliveryDate?: Date | null;
   finalDeliveryDate?: Date | null;
+  stageActors?: IOrderStageActors;
   currentStage: ProductionStageName;
   status: OrderStatus;
   progressPercentage: number;
   createdAt: Date;
   updatedAt: Date;
 }
+
+const stageActorSchema = new Schema<IOrderStageActor>(
+  {
+    adminId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    adminName: { type: String, required: true, trim: true },
+    adminUsername: { type: String, required: true, trim: true },
+    updatedAt: { type: Date, required: true, default: Date.now },
+  },
+  { _id: false }
+);
+
+const stageActorsSubSchema = new Schema<IOrderStageActors>(
+  {
+    orderReceived: { type: stageActorSchema, default: undefined },
+    clothOrdered: { type: stageActorSchema, default: undefined },
+    clothReceived: { type: stageActorSchema, default: undefined },
+    machineStart: { type: stageActorSchema, default: undefined },
+    machineCompletion: { type: stageActorSchema, default: undefined },
+    alterCompletion: { type: stageActorSchema, default: undefined },
+    sentToStitching: { type: stageActorSchema, default: undefined },
+    receivedFromStitching: { type: stageActorSchema, default: undefined },
+    readyForDelivery: { type: stageActorSchema, default: undefined },
+    finalDelivery: { type: stageActorSchema, default: undefined },
+  },
+  { _id: false }
+);
 
 const orderSchema = new Schema<IOrder>(
   {
@@ -81,6 +122,7 @@ const orderSchema = new Schema<IOrder>(
     receivedFromStitchingDate: { type: Date, default: null },
     readyForDeliveryDate: { type: Date, default: null },
     finalDeliveryDate: { type: Date, default: null },
+    stageActors: { type: stageActorsSubSchema, default: () => ({}) },
     currentStage: {
       type: String,
       enum: PRODUCTION_STAGES_ORDER,

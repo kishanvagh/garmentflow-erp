@@ -8,6 +8,8 @@ import { CustomerModel } from '../models/Customer';
 import { OrderModel } from '../models/Order';
 import { ClothOrderModel } from '../models/ClothOrder';
 import {
+  buildStageActor,
+  cloneStageActors,
   formatOrderResponse,
   recalculateAndSaveOrder,
   updateOrderStages,
@@ -143,6 +145,9 @@ router.post('/', validateBody(createOrderSchema), async (req: AuthenticatedReque
       totalPieces: payload.totalPieces,
       notes: payload.notes || '',
       orderReceivedDate: new Date(`${dateKey}T00:00:00.000Z`),
+      stageActors: {
+        orderReceived: buildStageActor(req.user!),
+      },
       currentStage: 'Waiting for Cloth',
       status: 'Not Started',
       progressPercentage: 11,
@@ -236,6 +241,7 @@ router.patch(
         orderId: String(req.params.id),
         updates: payload,
         cascadeClear: payload.cascadeClear,
+        actor: req.user!,
       });
 
       await logActivity({
@@ -304,9 +310,14 @@ router.post(
       });
 
       // Adding a new unreceived cloth resets Stage 3 completion if not yet on machine
+      const nextActors = cloneStageActors(order);
+      nextActors.clothOrdered = buildStageActor(req.user!);
       if (!isReceived && order.clothReceivedDate && !order.machineStartDate) {
         order.clothReceivedDate = null;
+        nextActors.clothReceived = undefined;
       }
+      order.stageActors = nextActors;
+      order.markModified('stageActors');
 
       const saved = await recalculateAndSaveOrder(order);
 
@@ -362,6 +373,10 @@ router.patch(
 
       const allCloths = await ClothOrderModel.find({ orderId: order._id });
       const allReceived = allCloths.length > 0 && allCloths.every((c) => c.isReceived);
+      const nextActors = cloneStageActors(order);
+      if (!nextActors.clothOrdered) {
+        nextActors.clothOrdered = buildStageActor(req.user!);
+      }
       if (allReceived && !order.clothReceivedDate) {
         // Auto-complete Stage 3 with the latest cloth received date
         const maxDate = allCloths.reduce((max, c) => {
@@ -369,7 +384,10 @@ router.patch(
           return k > max ? k : max;
         }, dateKey);
         order.clothReceivedDate = new Date(`${maxDate}T00:00:00.000Z`);
+        nextActors.clothReceived = buildStageActor(req.user!);
       }
+      order.stageActors = nextActors;
+      order.markModified('stageActors');
 
       const saved = await recalculateAndSaveOrder(order);
 
@@ -407,6 +425,11 @@ router.delete('/:id/cloth/:clothId', async (req: AuthenticatedRequest, res, next
     const remaining = await ClothOrderModel.find({ orderId: order._id });
     if (remaining.length === 0 && !order.machineStartDate) {
       order.clothReceivedDate = null;
+      const nextActors = cloneStageActors(order);
+      nextActors.clothOrdered = undefined;
+      nextActors.clothReceived = undefined;
+      order.stageActors = nextActors;
+      order.markModified('stageActors');
     }
     const saved = await recalculateAndSaveOrder(order);
     res.json({ order: formatOrderResponse(saved.order, saved.clothOrders) });

@@ -183,6 +183,38 @@ export interface CustomerDTO {
   updatedAt: string;
 }
 
+export interface OrderStageActorDTO {
+  adminId: string;
+  adminName: string;
+  adminUsername: string;
+  updatedAt: string;
+}
+
+export type OrderStageActorKey =
+  | 'orderReceived'
+  | 'clothOrdered'
+  | 'clothReceived'
+  | 'machineStart'
+  | 'machineCompletion'
+  | 'alterCompletion'
+  | 'sentToStitching'
+  | 'receivedFromStitching'
+  | 'readyForDelivery'
+  | 'finalDelivery';
+
+export type OrderStageActorsMap = Partial<Record<OrderStageActorKey, OrderStageActorDTO>>;
+
+export interface AdminUserDTO {
+  _id: string;
+  username: string;
+  fullName: string;
+  phone?: string;
+  isActive: boolean;
+  lastLoginAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface OrderDTO {
   _id: string;
   customerId: string | CustomerDTO;
@@ -202,6 +234,7 @@ export interface OrderDTO {
   receivedFromStitchingDate?: string | null;
   readyForDeliveryDate?: string | null;
   finalDeliveryDate?: string | null;
+  stageActors?: OrderStageActorsMap;
   clothOrders?: ClothOrderDTO[];
   clothSummary?: {
     totalEntries: number;

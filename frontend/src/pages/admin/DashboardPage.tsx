@@ -140,21 +140,21 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void fetchDashboard()}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <Link
             to="/admin/machines"
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             <Cpu className="h-4 w-4 text-indigo-600" />
             Machines
           </Link>
           <Link
             to="/admin/orders"
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" />
             Manage Orders
@@ -301,20 +301,22 @@ export const DashboardPage: React.FC = () => {
                       onClick={() =>
                         navigate(`/admin/orders?stage=${encodeURIComponent(stage)}`)
                       }
-                      className="group flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50"
+                      className="group flex min-h-[44px] w-full flex-col justify-center gap-1 rounded-xl px-2 py-2 text-left transition hover:bg-slate-50 xs:flex-row xs:items-center xs:gap-3"
                     >
-                      <span className="w-28 shrink-0 truncate text-xs font-semibold text-slate-700 group-hover:text-indigo-700 sm:w-44">
+                      <span className="w-full truncate text-xs font-semibold text-slate-700 group-hover:text-indigo-700 xs:w-36 xs:shrink-0 sm:w-44">
                         {stage}
                       </span>
-                      <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
-                          style={{ width: `${widthPct}%` }}
-                        />
+                      <div className="flex w-full items-center gap-2">
+                        <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                        <span className="tabular-nums w-8 text-right text-xs font-bold text-slate-900">
+                          {count}
+                        </span>
                       </div>
-                      <span className="tabular-nums w-8 text-right text-xs font-bold text-slate-900">
-                        {count}
-                      </span>
                     </button>
                   );
                 })}

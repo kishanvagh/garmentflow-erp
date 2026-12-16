@@ -1,10 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Copy, Database, Download, Fingerprint, KeyRound, RefreshCw, Save, Server } from 'lucide-react';
+import {
+  Copy,
+  Database,
+  Download,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  KeyRound,
+  RefreshCw,
+  Save,
+  Server,
+  User,
+} from 'lucide-react';
 import { formatDateTimeDisplay } from '@garment/shared';
 import { apiRequest, getApiBaseUrl, setApiBaseUrl } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { LoadingState } from '../../components/common/LoadingState';
 import { ErrorBanner } from '../../components/common/ErrorBanner';
+import { AdminAccountsSection } from '../../components/settings/AdminAccountsSection';
 
 interface SettingsDTO {
   companyName: string;
@@ -28,6 +42,7 @@ interface ActivityLogItem {
 }
 
 export const SettingsPage: React.FC = () => {
+  const { user, refreshUser } = useAuth();
   const { showToast } = useToast();
   const [settings, setSettings] = useState<SettingsDTO | null>(null);
   const [logs, setLogs] = useState<ActivityLogItem[]>([]);
@@ -35,9 +50,18 @@ export const SettingsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  const [profileName, setProfileName] = useState(user?.fullName || '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [apiUrl, setApiUrl] = useState(getApiBaseUrl());
+
+  useEffect(() => {
+    if (user?.fullName) {
+      setProfileName(user.fullName);
+    }
+  }, [user?.fullName]);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
@@ -72,6 +96,25 @@ export const SettingsPage: React.FC = () => {
       });
       setSettings(res.settings);
       showToast('Application settings saved.', 'success');
+    } catch (err) {
+      setError(err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveProfileName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profileName.trim()) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await apiRequest('/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ fullName: profileName.trim() }),
+      });
+      await refreshUser();
+      showToast('Your admin display name has been updated.', 'success');
     } catch (err) {
       setError(err);
     } finally {
@@ -239,16 +282,16 @@ export const SettingsPage: React.FC = () => {
                 <input
                   readOnly
                   value={settings.smartOfficeSyncKey}
-                  className="min-h-[40px] flex-1 rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-700"
+                  className="min-h-[44px] flex-1 rounded-xl border border-slate-200 bg-white px-3 font-mono text-xs text-slate-700"
                 />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       void navigator.clipboard.writeText(settings.smartOfficeSyncKey || '');
                       showToast('Sync key copied.', 'info');
                     }}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     <Copy className="h-3.5 w-3.5" />
                     Copy Key
@@ -268,7 +311,7 @@ export const SettingsPage: React.FC = () => {
                         })
                         .catch(setError);
                     }}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     Rotate
@@ -291,48 +334,97 @@ export const SettingsPage: React.FC = () => {
         </form>
       )}
 
+      <AdminAccountsSection />
+
       <div className="grid gap-6 lg:grid-cols-2">
-        <form
-          onSubmit={handleChangePassword}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-card"
-        >
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">Change Admin Password</h2>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              Current Password
-            </label>
-            <input
-              required
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">
-              New Password (min 6 chars)
-            </label>
-            <input
-              required
-              minLength={6}
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-slate-200 px-3 text-sm"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={saving}
-            className="min-h-[44px] rounded-xl bg-[#172554] px-5 text-sm font-semibold text-white hover:bg-indigo-600"
-          >
-            Update Password
-          </button>
-        </form>
+        <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+          <form onSubmit={handleSaveProfileName} className="space-y-3 border-b border-slate-100 pb-5">
+            <div className="flex items-center gap-2">
+              <User className="h-5 w-5 text-indigo-600" />
+              <h2 className="text-base font-bold text-slate-900">Your Admin Name &amp; Password</h2>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Your Display Name
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  required
+                  type="text"
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className="min-h-[44px] flex-1 rounded-xl border border-slate-200 px-3 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={saving || !profileName.trim()}
+                  className="min-h-[44px] rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  Update Name
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <form onSubmit={handleChangePassword} className="space-y-4">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-bold text-slate-900">Change Your Password</h3>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Current Password
+              </label>
+              <div className="relative">
+                <input
+                  required
+                  type={showCurrentPassword ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-200 pl-3 pr-11 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPassword((p) => !p)}
+                  aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                New Password (min 6 chars)
+              </label>
+              <div className="relative">
+                <input
+                  required
+                  minLength={6}
+                  type={showNewPassword ? 'text' : 'password'}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-slate-200 pl-3 pr-11 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((p) => !p)}
+                  aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+                >
+                  {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={saving}
+              className="min-h-[44px] rounded-xl bg-[#172554] px-5 text-sm font-semibold text-white hover:bg-indigo-600"
+            >
+              Update Password
+            </button>
+          </form>
+        </div>
 
         <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
           <div>

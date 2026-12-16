@@ -341,7 +341,7 @@ export const EmployeesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openModal(emp)}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700"
                   >
                     <Edit2 className="h-3.5 w-3.5" /> Edit
                   </button>
@@ -352,14 +352,14 @@ export const EmployeesPage: React.FC = () => {
                       setNewPassword('');
                       setResetModalEmp(emp);
                     }}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700"
                   >
                     <KeyRound className="h-3.5 w-3.5" /> Reset PW
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleToggleStatus(emp)}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-800"
                   >
                     <Power className="h-3.5 w-3.5" />
                     {emp.status === 'Active' ? 'Deactivate' : 'Activate'}

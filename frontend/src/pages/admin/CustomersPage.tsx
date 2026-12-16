@@ -154,7 +154,8 @@ export const CustomersPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openModal(c)}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                    aria-label={`Edit ${c.name}`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                   >
                     <Edit2 className="h-4 w-4" />
                   </button>

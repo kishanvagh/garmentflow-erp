@@ -661,4 +661,133 @@ describe('Garment Order & Employee Management API', () => {
       { recordTime: '2026-12-10 09:04:03', recordStitches: 0 },
     ]);
   });
+
+  it('supports multiple admins, name/password updates, and tracks which admin completed each order stage', async () => {
+    // Employee must be denied access to /api/admins
+    const forbiddenRes = await request(app)
+      .get('/api/admins')
+      .set('Authorization', `Bearer ${employeeToken}`);
+    expect(forbiddenRes.status).toBe(403);
+
+    // Create 2nd admin
+    const createRes = await request(app)
+      .post('/api/admins')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        fullName: 'Kishan Supervisor',
+        username: 'kishan.admin',
+        password: 'InitialPass123',
+        phone: '9988776655',
+      });
+    expect(createRes.status).toBe(201);
+    const secondAdminId = createRes.body.admin._id as string;
+
+    // List admins shows both seeded admin and new admin
+    const listRes = await request(app)
+      .get('/api/admins')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.admins.length).toBeGreaterThanOrEqual(2);
+    const firstAdmin = listRes.body.admins.find((a: { username: string }) => a.username === 'admin');
+    expect(firstAdmin).toBeTruthy();
+
+    // Cannot deactivate own currently logged-in account
+    const selfDeactivate = await request(app)
+      .put(`/api/admins/${firstAdmin._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ isActive: false });
+    expect(selfDeactivate.status).toBe(400);
+
+    // Update 2nd admin name & password
+    const renameRes = await request(app)
+      .put(`/api/admins/${secondAdminId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ fullName: 'Kishanbhai Master' });
+    expect(renameRes.status).toBe(200);
+    expect(renameRes.body.admin.fullName).toBe('Kishanbhai Master');
+
+    const pwRes = await request(app)
+      .patch(`/api/admins/${secondAdminId}/password`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ newPassword: 'UpdatedPass456' });
+    expect(pwRes.status).toBe(200);
+
+    // Login as 2nd admin using updated password
+    const secondLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ username: 'kishan.admin', password: 'UpdatedPass456', portal: 'admin' });
+    expect(secondLogin.status).toBe(200);
+    const secondAdminToken = secondLogin.body.token as string;
+    expect(secondLogin.body.user.fullName).toBe('Kishanbhai Master');
+
+    // Admin 1 creates an order (Stage 1) and adds/receives cloth (Stages 2 & 3)
+    const orderCreate = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        newCustomer: { name: 'Patel Creation', phone: '9123456789' },
+        orderReceivedDate: '2026-12-01',
+        lotNumber: 'LOT-MULTI-01',
+        designNumber: 'D-901',
+        itemName: 'Embroidery Saree',
+        totalPieces: 50,
+      });
+    expect(orderCreate.status).toBe(201);
+    const orderId = orderCreate.body.order._id as string;
+    expect(orderCreate.body.order.stageActors.orderReceived.adminUsername).toBe('admin');
+
+    const clothAdd = await request(app)
+      .post(`/api/orders/${orderId}/cloth`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        clothOrderDate: '2026-12-02',
+        supplierName: 'Vikas Mills',
+        color: 'Maroon',
+        meters: 100,
+      });
+    expect(clothAdd.status).toBe(201);
+    expect(clothAdd.body.order.stageActors.clothOrdered.adminUsername).toBe('admin');
+    const clothId = clothAdd.body.order.clothOrders[0]._id as string;
+
+    const clothReceive = await request(app)
+      .patch(`/api/orders/${orderId}/cloth/${clothId}/receive`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ clothReceivedDate: '2026-12-03' });
+    expect(clothReceive.status).toBe(200);
+    expect(clothReceive.body.order.stageActors.clothReceived.adminUsername).toBe('admin');
+
+    // Admin 2 completes Stage 4 (Put on Machine)
+    const stage4Res = await request(app)
+      .patch(`/api/orders/${orderId}/stages`)
+      .set('Authorization', `Bearer ${secondAdminToken}`)
+      .send({ machineStartDate: '2026-12-04' });
+    expect(stage4Res.status).toBe(200);
+    expect(stage4Res.body.order.stageActors.orderReceived.adminUsername).toBe('admin');
+    expect(stage4Res.body.order.stageActors.clothReceived.adminUsername).toBe('admin');
+    expect(stage4Res.body.order.stageActors.machineStart.adminUsername).toBe('kishan.admin');
+    expect(stage4Res.body.order.stageActors.machineStart.adminName).toBe('Kishanbhai Master');
+
+    // Admin 2 updates their own display name via /api/auth/profile -> order attribution syncs
+    const selfProfileRes = await request(app)
+      .patch('/api/auth/profile')
+      .set('Authorization', `Bearer ${secondAdminToken}`)
+      .send({ fullName: 'Kishan Vagh' });
+    expect(selfProfileRes.status).toBe(200);
+    expect(selfProfileRes.body.user.fullName).toBe('Kishan Vagh');
+
+    const refreshedOrder = await request(app)
+      .get(`/api/orders/${orderId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(refreshedOrder.status).toBe(200);
+    expect(refreshedOrder.body.order.stageActors.machineStart.adminName).toBe('Kishan Vagh');
+
+    // Clearing Stage 4 removes its actor attribution cleanly while keeping earlier stages
+    const clearStage4 = await request(app)
+      .patch(`/api/orders/${orderId}/stages`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ machineStartDate: null, cascadeClear: true });
+    expect(clearStage4.status).toBe(200);
+    expect(clearStage4.body.order.stageActors.machineStart).toBeUndefined();
+    expect(clearStage4.body.order.stageActors.clothReceived.adminUsername).toBe('admin');
+  });
 });

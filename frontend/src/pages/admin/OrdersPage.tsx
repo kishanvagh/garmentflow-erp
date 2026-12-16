@@ -152,7 +152,7 @@ export const OrdersPage: React.FC = () => {
               key={pill.label}
               type="button"
               onClick={() => setStatusFilter(pill.value as OrderStatus | '')}
-              className={`min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
+              className={`min-h-[44px] shrink-0 rounded-full px-4 text-xs font-semibold transition sm:min-h-[38px] ${
                 statusFilter === pill.value
                   ? 'bg-[#172554] text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -179,7 +179,7 @@ export const OrdersPage: React.FC = () => {
         <>
           {/* Desktop Table */}
           {viewMode === 'table' && (
-            <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:block">
+            <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-card lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   <tr>

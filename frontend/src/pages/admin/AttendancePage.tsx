@@ -525,7 +525,7 @@ export const AttendancePage: React.FC = () => {
             key={t.key}
             type="button"
             onClick={() => setViewMode(t.key as typeof viewMode)}
-            className={`min-h-[40px] rounded-xl px-4 text-sm font-semibold transition ${
+            className={`min-h-[44px] flex-1 rounded-xl px-4 text-sm font-semibold transition sm:min-h-[40px] sm:flex-initial ${
               viewMode === t.key ? 'bg-[#172554] text-white' : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
@@ -722,7 +722,7 @@ export const AttendancePage: React.FC = () => {
                     <td className="tabular-nums px-4 py-3.5 text-slate-700">
                       {rec.checkInTime || '—'} → {rec.checkOutTime || '—'}
                     </td>
-                    <td className="tabular-nums px-4 py-3.5 font-semibold">
+                    <td className="tabular-nums px-4 py-3.5 font-semibold text-slate-900">
                       {formatDurationHHMM(rec.totalWorkingHours)}
                     </td>
                     <td className="px-4 py-3.5">
@@ -778,14 +778,14 @@ export const AttendancePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openEditModal(rec)}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700"
                   >
                     <Edit2 className="h-3.5 w-3.5" /> Edit
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(rec)}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-50 text-xs font-semibold text-red-700"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-red-50 text-xs font-semibold text-red-700"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Delete
                   </button>
@@ -1081,7 +1081,7 @@ export const AttendancePage: React.FC = () => {
                     <input
                       readOnly
                       value={smartOfficeStatus?.syncKey || ''}
-                      className="min-h-[40px] min-w-[200px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-[11px] text-slate-700"
+                      className="min-h-[44px] w-full flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700 sm:min-w-[12rem]"
                     />
                     <button
                       type="button"
@@ -1090,7 +1090,7 @@ export const AttendancePage: React.FC = () => {
                         void navigator.clipboard.writeText(smartOfficeStatus.syncKey);
                         showToast('Sync key copied.', 'info');
                       }}
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-slate-200 px-3 font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-200 px-3.5 font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Copy className="h-3.5 w-3.5" />
                       Copy
@@ -1099,7 +1099,7 @@ export const AttendancePage: React.FC = () => {
                       type="button"
                       disabled={regeneratingKey}
                       onClick={() => void handleRegenerateSyncKey()}
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 font-semibold text-amber-800 hover:bg-amber-100"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3.5 font-semibold text-amber-800 hover:bg-amber-100"
                     >
                       <RefreshCw className={`h-3.5 w-3.5 ${regeneratingKey ? 'animate-spin' : ''}`} />
                       Rotate Key

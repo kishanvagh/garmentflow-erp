@@ -16,8 +16,10 @@ import {
 import {
   CustomerDTO,
   formatDateDisplay,
+  formatDateTimeDisplay,
   getLocalTodayISO,
   OrderDTO,
+  OrderStageActorKey,
   OrderStagesDates,
   toDateOnlyKey,
   WORKFLOW_STAGES,
@@ -246,26 +248,45 @@ export const OrderDetailPage: React.FC = () => {
     ? WORKFLOW_STAGES.find((s) => s.stepNumber === firstPendingStep)
     : null;
 
-  const historyMilestones = [
-    { label: 'Order Received', date: order.orderReceivedDate },
-    { label: 'Cloth Received', date: order.clothReceivedDate },
-    { label: 'Put on Machine', date: order.machineStartDate },
-    { label: 'Machine Work Done', date: order.machineCompletionDate },
-    { label: 'Alter & Thread Cutting', date: order.alterCompletionDate },
+  type HistoryMilestone = {
+    key: OrderStageActorKey;
+    label: string;
+    date: string | null | undefined;
+    valueText?: string;
+  };
+  const allMilestones: HistoryMilestone[] = [
+    { key: 'orderReceived', label: 'Order Received', date: order.orderReceivedDate },
+    ...((order.clothSummary?.totalEntries ?? 0) > 0
+      ? [
+          {
+            key: 'clothOrdered' as const,
+            label: 'Cloth Ordered',
+            date: order.clothOrders?.[0]?.clothOrderDate || order.updatedAt,
+            valueText: `${order.clothSummary?.totalEntries} cloth(s)`,
+          },
+        ]
+      : []),
+    { key: 'clothReceived', label: 'Cloth Received', date: order.clothReceivedDate },
+    { key: 'machineStart', label: 'Put on Machine', date: order.machineStartDate },
+    { key: 'machineCompletion', label: 'Machine Work Done', date: order.machineCompletionDate },
+    { key: 'alterCompletion', label: 'Alter & Thread Cutting', date: order.alterCompletionDate },
     {
+      key: 'sentToStitching',
       label: order.stitchingUnitName
         ? `Sent to Stitching (${order.stitchingUnitName})`
         : 'Sent to Stitching Unit',
       date: order.sentToStitchingDate,
     },
-    { label: 'Received from Stitching', date: order.receivedFromStitchingDate },
-    { label: 'Ready for Delivery', date: order.readyForDeliveryDate },
-    { label: 'Delivered to Customer', date: order.finalDeliveryDate },
-  ].filter((m) => Boolean(m.date));
+    { key: 'receivedFromStitching', label: 'Received from Stitching', date: order.receivedFromStitchingDate },
+    { key: 'readyForDelivery', label: 'Ready for Delivery', date: order.readyForDeliveryDate },
+    { key: 'finalDelivery', label: 'Delivered to Customer', date: order.finalDeliveryDate },
+  ];
+  const historyMilestones = allMilestones.filter((m) => Boolean(m.date));
 
   const activeStageMeta = activeStageModal
     ? WORKFLOW_STAGES.find((s) => s.stepNumber === activeStageModal)
     : null;
+  const activeStageActor = activeStageMeta ? order.stageActors?.[activeStageMeta.key] : undefined;
   const activeDateCfg = activeStageModal ? STEP_TO_DATE_CONFIG[activeStageModal] : null;
   const activeSavedDateKey = activeDateCfg
     ? toDateOnlyKey(
@@ -453,17 +474,35 @@ export const OrderDetailPage: React.FC = () => {
           <h3 className="text-base font-bold text-slate-900">Production History</h3>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {historyMilestones.map((m) => (
-            <div
-              key={m.label}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5"
-            >
-              <span className="text-xs font-semibold text-slate-700">{m.label}</span>
-              <span className="tabular-nums text-xs font-bold text-emerald-700">
-                {formatDateDisplay(m.date)}
-              </span>
-            </div>
-          ))}
+          {historyMilestones.map((m) => {
+            const actor = order.stageActors?.[m.key];
+            return (
+              <div
+                key={m.key}
+                className="flex flex-col justify-between gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-700">{m.label}</span>
+                  <span className="tabular-nums text-xs font-bold text-emerald-700">
+                    {m.valueText || formatDateDisplay(m.date)}
+                  </span>
+                </div>
+                {actor && (
+                  <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-1 text-[11px] text-slate-500">
+                    <span className="inline-flex items-center gap-1 truncate font-medium text-slate-700">
+                      <User className="h-3 w-3 shrink-0 text-indigo-600" />
+                      <span className="truncate">
+                        {actor.adminName} (@{actor.adminUsername})
+                      </span>
+                    </span>
+                    <span className="tabular-nums shrink-0 text-[10px]">
+                      {formatDateTimeDisplay(actor.updatedAt)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
         {order.notes && (
           <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
@@ -476,7 +515,7 @@ export const OrderDetailPage: React.FC = () => {
       {activeStageModal !== null && activeStageMeta && (
         <ModalPortal>
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-            <div className="animate-fade-in flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl">
+            <div className="animate-fade-in flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-2xl sm:pb-0">
               <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
@@ -487,7 +526,8 @@ export const OrderDetailPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveStageModal(null)}
-                  className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"
+                  aria-label="Close stage modal"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -495,6 +535,18 @@ export const OrderDetailPage: React.FC = () => {
 
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
                 <ErrorBanner error={modalError} />
+
+                {activeStageActor && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900">
+                    <span className="inline-flex items-center gap-1.5 font-semibold">
+                      <User className="h-3.5 w-3.5 text-emerald-700" />
+                      Completed by {activeStageActor.adminName} (@{activeStageActor.adminUsername})
+                    </span>
+                    <span className="tabular-nums text-[11px] text-emerald-700">
+                      {formatDateTimeDisplay(activeStageActor.updatedAt)}
+                    </span>
+                  </div>
+                )}
 
                 {/* Stage 2 OR Stage 3 (when cloths are not yet all received) shows Cloth Orders manager */}
                 {(activeStageModal === 2 ||

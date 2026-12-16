@@ -8,6 +8,7 @@ import { EmployeeModel } from '../models/Employee';
 import { authenticate, AuthenticatedRequest } from '../middleware/auth';
 import { validateBody } from '../middleware/validate';
 import { logActivity } from '../services/activityLogService';
+import { syncAdminDetailsAcrossOrders } from '../services/orderWorkflowService';
 
 const router = Router();
 
@@ -20,6 +21,10 @@ const loginSchema = z.object({
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   newPassword: z.string().min(6, 'New password must be at least 6 characters'),
+});
+
+const updateProfileSchema = z.object({
+  fullName: z.string().trim().min(1, 'Name is required').max(120),
 });
 
 router.post('/login', validateBody(loginSchema), async (req, res, next) => {
@@ -167,6 +172,53 @@ router.post(
       });
 
       res.json({ message: 'Password updated successfully.' });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+router.patch(
+  '/profile',
+  authenticate,
+  validateBody(updateProfileSchema),
+  async (req: AuthenticatedRequest, res, next) => {
+    try {
+      const { fullName } = req.body as z.infer<typeof updateProfileSchema>;
+      const user = await UserModel.findById(req.user!.id);
+      if (!user) {
+        res.status(404).json({ error: 'User not found.' });
+        return;
+      }
+
+      user.fullName = fullName;
+      await user.save();
+
+      if (user.role === 'admin') {
+        await syncAdminDetailsAcrossOrders(user._id.toString(), user.fullName, user.username);
+      }
+
+      await logActivity({
+        actor: {
+          ...req.user!,
+          fullName: user.fullName,
+        },
+        action: 'UPDATE_PROFILE',
+        entityType: 'User',
+        entityId: user._id.toString(),
+        details: { fullName: user.fullName },
+      });
+
+      res.json({
+        user: {
+          id: user._id.toString(),
+          username: user.username,
+          role: user.role,
+          fullName: user.fullName,
+          isActive: user.isActive,
+          employeeRef: user.employeeRef ? user.employeeRef.toString() : null,
+        },
+      });
     } catch (err) {
       next(err);
     }
