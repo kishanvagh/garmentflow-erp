@@ -399,6 +399,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Make the WebKit/Blink native calendar indicator stretch across the entire DateField trigger button */
+.date-native-trigger::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
