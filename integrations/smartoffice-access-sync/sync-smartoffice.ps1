@@ -3,6 +3,7 @@
 )
 
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $configPath = Join-Path $scriptDir "config.json"
 $logFile = Join-Path $scriptDir "sync.log"
@@ -354,7 +355,7 @@ try {
     Write-Host ""
     Write-Host "Testing connection to GarmentFlow API ($apiUrl/health)..."
     try {
-      $health = Invoke-RestMethod -Uri "$apiUrl/health" -Method Get -TimeoutSec 10
+      $health = Invoke-RestMethod -Uri "$apiUrl/health" -Method Get -TimeoutSec 90
       Write-Log "[API Health] Connected! Status: $($health.status), DB: $($health.database.stateLabel)"
     } catch {
       Write-Warning "[API Health] Cannot reach $apiUrl/health -> $($_.Exception.Message)"
@@ -378,7 +379,7 @@ try {
     "Content-Type" = "application/json"
   }
 
-  $response = Invoke-RestMethod -Uri $endpoint -Method Post -Headers $headers -Body $body -TimeoutSec 30
+  $response = Invoke-RestMethod -Uri $endpoint -Method Post -Headers $headers -Body $body -TimeoutSec 90
   $b = $response.batch
   Write-Log "[SmartOffice Sync] Success! Imported: $($b.importedCount), Updated: $($b.updatedCount), Skipped Duplicates: $($b.skippedDuplicates), Errors: $($b.errorCount)"
   if ($b.errorCount -gt 0 -and $b.rowErrors) {
